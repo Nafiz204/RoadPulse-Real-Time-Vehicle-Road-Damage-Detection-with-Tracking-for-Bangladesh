@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BD Road Vehicle &amp; Damage Detection UI</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --green: #10b981;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 14px 22px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+  .pill {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .pill.live { border-color: var(--green); color: #6ee7b7; }
+  .layout {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 18px;
+    padding: 18px 22px;
+    flex: 1;
+  }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    height: fit-content;
+  }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  select, input[type="text"], input[type="range"] {
+    width: 100%;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.86rem;
+  }
+  input[type="range"] { padding: 4px 0; }
+  .row-inline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button, a.btn {
+    border: none;
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary.hidden { display: none; }
+  .stage { display: flex; flex-direction: column; gap: 14px; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(120px, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .kpi .k-label { font-size: 0.76rem; color: var(--muted); }
+  .kpi .k-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+  .video-box {
+    background: #020617;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    min-height: 430px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .video-box img { width: 100%; max-height: 70vh; object-fit: contain; display: block; }
+  .placeholder { color: var(--muted); font-size: 0.95rem; padding: 24px; text-align: center; }
+  .classes-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .classes-box h2 {
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 0.84rem;
+  }
+  .chip strong { color: #60a5fa; margin-left: 4px; }
+  .error-msg { color: #fca5a5; font-size: 0.84rem; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bangladesh Road Vehicle &amp; Damage Detection UI</h1>
+  <span class="pill" id="statusPill">Idle</span>
+</header>
+
+<div class="layout">
+  <aside class="panel">
+    <div>
+      <label for="pipelineMode">Detection Mode</label>
+      <select id="pipelineMode">
+        <option value="damage" selected>Road Damage Only</option>
+        <option value="vehicles">Vehicles Only (17 BD Classes)</option>
+        <option value="both">Both Together (Vehicles + Road Damage)</option>
+      </select>
+    </div>
+
+    <div id="dmgModelWrap">
+      <label for="damageModel">Road Damage Model</label>
+      <select id="damageModel">
+        <option value="damage" selected>Trained Mendeley (YOLO26n, 1 class)</option>
+        <option value="rdd2022_v8n">Pretrained RDD2022 Global (YOLOv8n, 4 classes)</option>
+        <option value="github_model">GitHub Model (YOLOv8s, Cracks + pothole)</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="precision">Model Format (YOLO26n)</label>
+      <select id="precision">
+        <option value="int8" selected>OpenVINO INT8 (Fastest CPU)</option>
+        <option value="fp32">OpenVINO FP32 (Full Precision)</option>
+        <option value="pt">PyTorch best.pt</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="sourceType">Input Source</label>
+      <select id="sourceType">
+        <option value="sample_damage" selected>Sample Road Damage Images (test set)</option>
+        <option value="sample_vehicles">Sample Vehicle Images (ODS_New/test)</option>
+        <option value="local">Local Video File (No Upload)</option>
+        <option value="webcam">Live Webcam (0)</option>
+      </select>
+    </div>
+
+    <div id="localWrap" style="display:none;">
+      <label for="videoSelect">Detected Local Videos</label>
+      <select id="videoSelect" style="margin-bottom:8px;">
+        <option value="">-- Scanning folders... --</option>
+      </select>
+      <label for="localPath">Or Paste Any Video Path</label>
+      <input type="text" id="localPath" placeholder="C:\path\to\video.mp4">
+    </div>
+
+    <div id="vehConfWrap" style="display:none;">
+      <div class="row-inline">
+        <label for="vehConf" style="margin:0;">Vehicle Confidence</label>
+        <span id="vehConfVal" style="font-size:0.85rem;font-weight:600;">0.35</span>
+      </div>
+      <input type="range" id="vehConf" min="0.15" max="0.85" step="0.05" value="0.35">
+    </div>
+
+    <div id="dmgConfWrap">
+      <div class="row-inline">
+        <label for="dmgConf" style="margin:0;">Road Damage Confidence</label>
+        <span id="dmgConfVal" style="font-size:0.85rem;font-weight:600;">0.25</span>
+      </div>
+      <input type="range" id="dmgConf" min="0.10" max="0.85" step="0.05" value="0.25">
+    </div>
+
+    <div class="row-inline" id="roiWrap">
+      <label for="dmgRoiToggle" style="margin:0;">Road ROI Crop (Bottom 55% for Damage)</label>
+      <input type="checkbox" id="dmgRoiToggle" style="width:auto;transform:scale(1.2);">
+    </div>
+
+    <div class="row-inline">
+      <label for="trackToggle" style="margin:0;">ByteTrack IDs (Videos/Webcam)</label>
+      <input type="checkbox" id="trackToggle" checked style="width:auto;transform:scale(1.2);">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="startBtn">Start</button>
+      <button class="btn-danger" id="stopBtn">Stop</button>
+    </div>
+
+    <a id="downloadBtn" class="btn btn-secondary hidden" href="/api/download">Download Annotated MP4</a>
+    <div id="errorMsg" class="error-msg"></div>
+  </aside>
+
+  <main class="stage">
+    <div class="kpis">
+      <div class="kpi"><div class="k-label">Live Speed</div><div class="k-val" id="kpiFps">0.0 FPS</div></div>
+      <div class="kpi"><div class="k-label">Latency</div><div class="k-val" id="kpiMs">0.0 ms</div></div>
+      <div class="kpi"><div class="k-label">Frame</div><div class="k-val" id="kpiFrame">0</div></div>
+      <div class="kpi"><div class="k-label">Tracked / Detected</div><div class="k-val" id="kpiTotal">0</div></div>
+    </div>
+
+    <div class="video-box">
+      <div class="placeholder" id="placeholder">Select a mode &amp; source and click <strong>Start</strong>.</div>
+      <img id="streamImg" style="display:none;" alt="Live detection stream">
+    </div>
+
+    <div class="classes-box">
+      <h2>Detected Classes</h2>
+      <div class="chips" id="classChips"><span style="color:var(--muted);font-size:0.85rem;">Waiting for detections...</span></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const pipelineMode = document.getElementById("pipelineMode");
+const dmgModelWrap = document.getElementById("dmgModelWrap");
+const damageModel = document.getElementById("damageModel");
+const sourceType = document.getElementById("sourceType");
+const localWrap = document.getElementById("localWrap");
+const videoSelect = document.getElementById("videoSelect");
+const localPathInput = document.getElementById("localPath");
+const vehConfWrap = document.getElementById("vehConfWrap");
+const dmgConfWrap = document.getElementById("dmgConfWrap");
+const roiWrap = document.getElementById("roiWrap");
+const vehConf = document.getElementById("vehConf");
+const dmgConf = document.getElementById("dmgConf");
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+const streamImg = document.getElementById("streamImg");
+const placeholder = document.getElementById("placeholder");
+const statusPill = document.getElementById("statusPill");
+const errorMsg = document.getElementById("errorMsg");
+
+let pollTimer = null;
+
+function syncUI() {
+  const m = pipelineMode.value;
+  vehConfWrap.style.display = (m === "vehicles" || m === "both") ? "block" : "none";
+  dmgModelWrap.style.display = (m === "damage" || m === "both") ? "block" : "none";
+  dmgConfWrap.style.display = (m === "damage" || m === "both") ? "block" : "none";
+  roiWrap.style.display = (m === "damage" || m === "both") ? "flex" : "none";
+  localWrap.style.display = sourceType.value === "local" ? "block" : "none";
+}
+
+pipelineMode.addEventListener("change", syncUI);
+sourceType.addEventListener("change", syncUI);
+vehConf.addEventListener("input", () => { document.getElementById("vehConfVal").textContent = Number(vehConf.value).toFixed(2); });
+dmgConf.addEventListener("input", () => { document.getElementById("dmgConfVal").textContent = Number(dmgConf.value).toFixed(2); });
+
+videoSelect.addEventListener("change", () => {
+  if (videoSelect.value) {
+    localPathInput.value = videoSelect.value;
+    errorMsg.style.display = "none";
+  }
+});
+
+async function loadLocalVideos() {
+  try {
+    const res = await fetch("/api/videos");
+    const data = await res.json();
+    videoSelect.innerHTML = `<option value="">-- Select a video --</option>`;
+    for (const p of data.videos || []) {
+      const opt = document.createElement("option");
+      opt.value = p;
+      opt.textContent = p.split("\\").pop();
+      opt.title = p;
+      videoSelect.appendChild(opt);
+    }
+    if ((data.videos || []).length > 0) {
+      videoSelect.value = data.videos[0];
+      localPathInput.value = data.videos[0];
+    }
+  } catch (_) {}
+}
+loadLocalVideos();
+syncUI();
+
+async function pollStats() {
+  try {
+    const res = await fetch("/api/stats");
+    const s = await res.json();
+    document.getElementById("kpiFps").textContent = `${s.fps.toFixed(1)} FPS`;
+    document.getElementById("kpiMs").textContent = `${s.infer_ms.toFixed(1)} ms`;
+    document.getElementById("kpiFrame").textContent = s.total_frames > 0 ? `${s.frame_idx} / ${s.total_frames}` : `${s.frame_idx}`;
+    document.getElementById("kpiTotal").textContent = s.total_unique;
+
+    const chips = document.getElementById("classChips");
+    const entries = Object.entries(s.class_counts || {});
+    chips.innerHTML = entries.length
+      ? entries.map(([k, v]) => `<span class="chip">${k}<strong>${v}</strong></span>`).join("")
+      : `<span style="color:var(--muted);font-size:0.85rem;">No objects in current view</span>`;
+
+    if (s.output_file) downloadBtn.classList.remove("hidden");
+    if (s.error) {
+      errorMsg.style.display = "block";
+      errorMsg.textContent = s.error;
+    }
+    statusPill.textContent = s.running ? "Running" : "Idle";
+    statusPill.classList.toggle("live", Boolean(s.running));
+  } catch (_) {}
+}
+
+startBtn.addEventListener("click", async () => {
+  errorMsg.style.display = "none";
+  downloadBtn.classList.add("hidden");
+  if (sourceType.value === "local" && !localPathInput.value.trim()) {
+    errorMsg.style.display = "block";
+    errorMsg.textContent = "Please select or paste a local video path first.";
+    return;
+  }
+  const fd = new FormData();
+  fd.append("pipeline_mode", pipelineMode.value);
+  fd.append("damage_source_model", damageModel.value);
+  fd.append("precision", document.getElementById("precision").value);
+  fd.append("source_type", sourceType.value);
+  fd.append("local_path", localPathInput.value.trim());
+  fd.append("veh_conf", vehConf.value);
+  fd.append("dmg_conf", dmgConf.value);
+  fd.append("track", document.getElementById("trackToggle").checked ? "true" : "false");
+  fd.append("dmg_roi", document.getElementById("dmgRoiToggle").checked ? "true" : "false");
+
+  const res = await fetch("/api/start", { method: "POST", body: fd });
+  if (!res.ok) {
+    const d = await res.json();
+    errorMsg.style.display = "block";
+    errorMsg.textContent = d.detail || "Failed to start.";
+    return;
+  }
+
+  placeholder.style.display = "none";
+  streamImg.style.display = "block";
+  streamImg.src = `/video_feed?t=${Date.now()}`;
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(pollStats, 250);
+});
+
+stopBtn.addEventListener("click", async () => {
+  await fetch("/api/stop", { method: "POST" });
+  streamImg.src = "";
+  pollStats();
+});
+</script>
+</body>
+</html>
