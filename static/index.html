@@ -336,7 +336,6 @@
     border-radius: 999px;
     padding: 5px 12px;
     font-size: 0.83rem;
-    animation: chipIn 0.22s ease both;
   }
   .chip strong { color: #60a5fa; margin-left: 6px; }
   .error-msg {
@@ -592,6 +591,9 @@ async function pollStats() {
     function renderChips(elId, countsObj) {
       const el = document.getElementById(elId);
       const entries = Object.entries(countsObj || {});
+      const stateKey = JSON.stringify(entries);
+      if (el.dataset.lastState === stateKey) return;
+      el.dataset.lastState = stateKey;
       el.innerHTML = entries.length
         ? entries.map(([k, v]) => `<span class="chip">${k}<strong>${v}</strong></span>`).join("")
         : `<span style="color:var(--muted);font-size:0.85rem;">No objects in current view</span>`;
