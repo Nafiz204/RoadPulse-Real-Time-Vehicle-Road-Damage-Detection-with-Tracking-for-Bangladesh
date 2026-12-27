@@ -8,7 +8,7 @@ from pathlib import Path
 
 import cv2
 import uvicorn
-from fastapi import FastAPI, Form, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from ultralytics import YOLO
@@ -16,7 +16,8 @@ from ultralytics import YOLO
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 OUTPUT_DIR = BASE_DIR / "outputs"
-for d in (STATIC_DIR, OUTPUT_DIR):
+UPLOAD_DIR = BASE_DIR / "uploads"
+for d in (STATIC_DIR, OUTPUT_DIR, UPLOAD_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 VIDEO_EXTS = {".mp4", ".avi", ".mov", ".mkv", ".wmv"}
@@ -26,11 +27,6 @@ WEIGHTS_MAP = {
         "int8": BASE_DIR / "models" / "vehicle_bd_yolo26n" / "weights" / "best_int8_openvino_model",
         "fp32": BASE_DIR / "models" / "vehicle_bd_yolo26n" / "weights" / "best_openvino_model",
         "pt": BASE_DIR / "models" / "vehicle_bd_yolo26n" / "weights" / "best.pt",
-    },
-    "rdd2022_v8n": {
-        "int8": BASE_DIR / "models" / "road_damage_rdd2022_yolov8n" / "best_openvino_model",
-        "fp32": BASE_DIR / "models" / "road_damage_rdd2022_yolov8n" / "best_openvino_model",
-        "pt": BASE_DIR / "models" / "road_damage_rdd2022_yolov8n" / "best.pt",
     },
     "unified_rdd_kaggle": {
         "int8": BASE_DIR / "models" / "road_damage_unified_yolo26n" / "best_int8_openvino_model",
@@ -98,28 +94,14 @@ def index() -> HTMLResponse:
     return HTMLResponse((STATIC_DIR / "index.html").read_text(encoding="utf-8"))
 
 
-@app.get("/api/videos")
-def list_local_videos() -> dict:
-    """List video files found in the project folder and common user directories."""
-    roots = [
-        BASE_DIR / "media",
-        BASE_DIR,
-        Path.home() / "Desktop",
-        Path.home() / "Downloads",
-        Path.home() / "Videos",
-    ]
-    found: list[str] = []
-    seen: set[str] = set()
-    for root in roots:
-        if not root.exists():
-            continue
-        for p in root.glob("*"):
-            if p.is_file() and p.suffix.lower() in VIDEO_EXTS:
-                sp = str(p.resolve())
-                if sp not in seen:
-                    seen.add(sp)
-                    found.append(sp)
-    return {"videos": found[:30]}
+@app.post("/api/upload")
+def upload_video(file: UploadFile = File(...)) -> dict:
+    """Save a user-selected video file to uploads/ and return its local path."""
+    filename = Path(file.filename or "video.mp4").name
+    dest = UPLOAD_DIR / filename
+    with dest.open("wb") as out:
+        shutil.copyfileobj(file.file, out)
+    return {"path": str(dest.resolve()), "filename": filename}
 
 
 @app.post("/api/start")
@@ -154,7 +136,7 @@ def start_stream(
             "stop_requested": False,
             "pipeline_mode": pipeline_mode,
             "vehicle_source_model": vehicle_source_model if vehicle_source_model in ("vehicles",) else "vehicles",
-            "damage_source_model": damage_source_model if damage_source_model in ("unified_rdd_kaggle", "rdd2022_v8n") else "unified_rdd_kaggle",
+            "damage_source_model": damage_source_model if damage_source_model in ("unified_rdd_kaggle",) else "unified_rdd_kaggle",
             "precision": precision,
             "source_type": source_type,
             "source_path": src_path,

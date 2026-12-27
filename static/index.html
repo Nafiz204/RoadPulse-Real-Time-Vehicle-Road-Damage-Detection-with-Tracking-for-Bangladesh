@@ -3,111 +3,248 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BD Road Vehicle &amp; Damage Detection UI</title>
+<title>RoadPluse — Road Vehicle &amp; Damage Detection</title>
 <style>
   :root {
-    --bg: #0b1120;
-    --panel: #111827;
-    --card: #1e293b;
-    --border: #334155;
+    --bg: #070b14;
+    --bg-radial: radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.12), transparent 40%),
+                 radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.08), transparent 40%);
+    --panel: rgba(15, 23, 42, 0.82);
+    --card: rgba(30, 41, 59, 0.72);
+    --border: rgba(148, 163, 184, 0.16);
+    --border-hover: rgba(148, 163, 184, 0.32);
     --text: #f8fafc;
     --muted: #94a3b8;
     --accent: #3b82f6;
     --accent-hover: #2563eb;
+    --accent-glow: rgba(59, 130, 246, 0.35);
     --green: #10b981;
     --red: #ef4444;
+    --red-hover: #dc2626;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background: var(--bg);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background-color: #080d1a;
+    background-image:
+      radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+      linear-gradient(160deg, #070c18 0%, #0d1529 50%, #091322 100%);
+    background-size: 26px 26px, 100% 100%;
+    background-attachment: fixed;
     color: var(--text);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.11), transparent 36%),
+      radial-gradient(circle at 82% 78%, rgba(16, 185, 129, 0.09), transparent 38%),
+      radial-gradient(circle at 55% 40%, rgba(99, 102, 241, 0.07), transparent 40%);
+    animation: ambientDrift 22s ease-in-out infinite alternate;
+  }
+  @keyframes ambientDrift {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(2%, -2%, 0) scale(1.04); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes livePulse {
+    0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+    70%  { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+  @keyframes logoGlow {
+    0%, 100% { box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35); }
+    50%      { box-shadow: 0 4px 22px rgba(16, 185, 129, 0.4); }
+  }
+  @keyframes chipIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes pulseStroke {
+    0%   { stroke-dashoffset: 60; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
   header {
-    padding: 14px 22px;
-    background: var(--panel);
+    padding: 14px 26px;
+    background: rgba(11, 17, 32, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
   }
-  header h1 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9 55%, #10b981);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    box-shadow: 0 4px 14px var(--accent-glow);
+    animation: logoGlow 4.5s ease-in-out infinite;
+  }
+  .brand-icon .pulse-line {
+    stroke-dasharray: 60;
+    animation: pulseStroke 2.6s ease-in-out infinite alternate;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-left: 4px;
+    font-weight: 500;
+  }
   .pill {
     font-size: 0.78rem;
-    padding: 4px 10px;
+    font-weight: 600;
+    padding: 5px 12px;
     border-radius: 999px;
     background: var(--card);
     border: 1px solid var(--border);
     color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
   }
-  .pill.live { border-color: var(--green); color: #6ee7b7; }
+  .pill::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .pill.live {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.12);
+    color: #6ee7b7;
+  }
+  .pill.live::before {
+    background: var(--green);
+    animation: livePulse 1.8s infinite;
+  }
   .layout {
     display: grid;
-    grid-template-columns: 330px 1fr;
-    gap: 18px;
-    padding: 18px 22px;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+    padding: 20px 26px;
     flex: 1;
+    max-width: 1600px;
+    width: 100%;
+    margin: 0 auto;
   }
-  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; padding: 16px; } }
   .panel {
     background: var(--panel);
+    backdrop-filter: blur(12px);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
+    border-radius: 14px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
-    gap: 13px;
+    gap: 14px;
     height: fit-content;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    animation: fadeSlideUp 0.45s ease both;
   }
   label {
     display: block;
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     color: var(--muted);
-    margin-bottom: 5px;
+    margin-bottom: 6px;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
   select, input[type="text"], input[type="range"] {
     width: 100%;
     background: var(--card);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 10px;
+    border-radius: 8px;
+    padding: 9px 11px;
     font-size: 0.86rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  input[type="range"] { padding: 4px 0; }
+  select:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+  }
+  input[type="range"] {
+    padding: 4px 0;
+    accent-color: var(--accent);
+    background: transparent;
+    border: none;
+  }
   .row-inline {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
-  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
   button, a.btn {
     border: none;
-    border-radius: 7px;
-    padding: 10px 12px;
+    border-radius: 9px;
+    padding: 10px 14px;
     font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
     text-align: center;
     text-decoration: none;
+    transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { background: var(--accent-hover); }
+  button:active, a.btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #60a5fa, #2563eb); }
   .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { background: var(--red-hover); }
   .btn-secondary {
     background: var(--card);
     color: var(--text);
     border: 1px solid var(--border);
   }
+  .btn-secondary:hover { border-color: var(--border-hover); background: rgba(51, 65, 85, 0.7); }
   .btn-secondary.hidden { display: none; }
-  .stage { display: flex; flex-direction: column; gap: 14px; }
+  .stage { display: flex; flex-direction: column; gap: 16px; }
   .kpis {
     display: grid;
     grid-template-columns: repeat(4, minmax(120px, 1fr));
@@ -116,52 +253,117 @@
   @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
   .kpi {
     background: var(--panel);
+    backdrop-filter: blur(12px);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    animation: fadeSlideUp 0.45s ease both;
   }
-  .kpi .k-label { font-size: 0.76rem; color: var(--muted); }
-  .kpi .k-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+  .kpi:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-hover);
+  }
+  .kpi:nth-child(2) { animation-delay: 0.05s; }
+  .kpi:nth-child(3) { animation-delay: 0.1s; }
+  .kpi:nth-child(4) { animation-delay: 0.15s; }
+  .kpi .k-label {
+    font-size: 0.74rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .kpi .k-label svg { width: 14px; height: 14px; color: #60a5fa; opacity: 0.9; }
+  .kpi .k-val {
+    font-size: 1.45rem;
+    font-weight: 700;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
   .video-box {
-    background: #020617;
+    background: rgba(3, 7, 18, 0.9);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    min-height: 430px;
+    border-radius: 14px;
+    min-height: 440px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 0 10px 30px rgba(0, 0, 0, 0.25);
+    animation: fadeSlideUp 0.55s ease 0.1s both;
   }
   .video-box img { width: 100%; max-height: 70vh; object-fit: contain; display: block; }
-  .placeholder { color: var(--muted); font-size: 0.95rem; padding: 24px; text-align: center; }
+  .placeholder {
+    color: var(--muted);
+    font-size: 0.95rem;
+    padding: 28px;
+    text-align: center;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .placeholder svg { width: 46px; height: 46px; opacity: 0.5; color: #60a5fa; }
   .classes-box {
     background: var(--panel);
+    backdrop-filter: blur(12px);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
+    border-radius: 12px;
+    padding: 16px 18px;
+    animation: fadeSlideUp 0.6s ease 0.15s both;
   }
   .classes-box h2 {
     margin: 0 0 10px;
-    font-size: 0.9rem;
+    font-size: 0.78rem;
     color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
   }
+  .classes-box h2 svg { width: 15px; height: 15px; color: #60a5fa; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 5px 10px;
-    font-size: 0.84rem;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.83rem;
+    animation: chipIn 0.22s ease both;
   }
-  .chip strong { color: #60a5fa; margin-left: 4px; }
-  .error-msg { color: #fca5a5; font-size: 0.84rem; display: none; }
+  .chip strong { color: #60a5fa; margin-left: 6px; }
+  .error-msg {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.83rem;
+    display: none;
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>Bangladesh Road Vehicle &amp; Damage Detection UI</h1>
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19L9 5" opacity="0.65"/>
+        <path d="M20 19L15 5" opacity="0.65"/>
+        <path class="pulse-line" d="M2 13h4l2.2-4.5 2.8 8 2.4-6 1.8 2.5H22"/>
+      </svg>
+    </div>
+    <div>
+      <h1>RoadPluse <span class="brand-sub">Vehicle &amp; Road-Damage Detection</span></h1>
+    </div>
+  </div>
   <span class="pill" id="statusPill">Idle</span>
 </header>
 
@@ -187,7 +389,6 @@
       <label for="damageModel">Road Damage Model</label>
       <select id="damageModel">
         <option value="unified_rdd_kaggle" selected>Trained Unified RDD (YOLO26n, 4 classes) (Nafiz)</option>
-        <option value="rdd2022_v8n">Pretrained RDD2022 Global (YOLOv8n, 4 classes)</option>
       </select>
     </div>
 
@@ -211,12 +412,13 @@
     </div>
 
     <div id="localWrap" style="display:none;">
-      <label for="videoSelect">Detected Local Videos</label>
-      <select id="videoSelect" style="margin-bottom:8px;">
-        <option value="">-- Scanning folders... --</option>
-      </select>
-      <label for="localPath">Or Paste Any Video Path</label>
-      <input type="text" id="localPath" placeholder="C:\path\to\video.mp4">
+      <label for="selectVideoBtn">Select Video</label>
+      <input type="file" id="videoFileInput" accept="video/*" style="display:none;">
+      <button type="button" id="selectVideoBtn" class="btn-secondary" style="width:100%;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Choose Video File...
+      </button>
+      <div id="selectedVideoName" style="font-size:0.82rem;color:var(--muted);word-break:break-all;">No video selected</div>
     </div>
 
     <div id="vehConfWrap" style="display:none;">
@@ -256,21 +458,54 @@
 
   <main class="stage">
     <div class="kpis">
-      <div class="kpi"><div class="k-label">Live Speed</div><div class="k-val" id="kpiFps">0.0 FPS</div></div>
-      <div class="kpi"><div class="k-label">Latency</div><div class="k-val" id="kpiMs">0.0 ms</div></div>
-      <div class="kpi"><div class="k-label">Frame</div><div class="k-val" id="kpiFrame">0</div></div>
-      <div class="kpi"><div class="k-label">Tracked / Detected</div><div class="k-val" id="kpiTotal">0</div></div>
+      <div class="kpi">
+        <div class="k-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Live Speed
+        </div>
+        <div class="k-val" id="kpiFps">0.0 FPS</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Latency
+        </div>
+        <div class="k-val" id="kpiMs">0.0 ms</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Frame
+        </div>
+        <div class="k-val" id="kpiFrame">0</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+          Tracked / Detected
+        </div>
+        <div class="k-val" id="kpiTotal">0</div>
+      </div>
     </div>
 
     <div class="video-box">
-      <div class="placeholder" id="placeholder">Select a mode &amp; source and click <strong>Start</strong>.</div>
+      <div class="placeholder" id="placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="15" height="12" rx="2"/><polygon points="22 8 17 12 22 16 22 8"/></svg>
+        <div>Select a mode &amp; source and click <strong>Start</strong>.</div>
+      </div>
       <img id="streamImg" style="display:none;" alt="Live detection stream">
     </div>
 
     <div class="classes-box">
-      <h2>Road Condition Detected</h2>
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Road Condition Detected
+      </h2>
       <div class="chips" id="damageChips" style="margin-bottom:14px;"><span style="color:var(--muted);font-size:0.85rem;">Waiting for detections...</span></div>
-      <h2>Vehicle Detected</h2>
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+        Vehicle Detected
+      </h2>
       <div class="chips" id="vehicleChips"><span style="color:var(--muted);font-size:0.85rem;">Waiting for detections...</span></div>
     </div>
   </main>
@@ -284,8 +519,10 @@ const dmgModelWrap = document.getElementById("dmgModelWrap");
 const damageModel = document.getElementById("damageModel");
 const sourceType = document.getElementById("sourceType");
 const localWrap = document.getElementById("localWrap");
-const videoSelect = document.getElementById("videoSelect");
-const localPathInput = document.getElementById("localPath");
+const videoFileInput = document.getElementById("videoFileInput");
+const selectVideoBtn = document.getElementById("selectVideoBtn");
+const selectedVideoName = document.getElementById("selectedVideoName");
+let selectedLocalPath = "";
 const vehConfWrap = document.getElementById("vehConfWrap");
 const dmgConfWrap = document.getElementById("dmgConfWrap");
 const roiWrap = document.getElementById("roiWrap");
@@ -316,32 +553,31 @@ sourceType.addEventListener("change", syncUI);
 vehConf.addEventListener("input", () => { document.getElementById("vehConfVal").textContent = Number(vehConf.value).toFixed(2); });
 dmgConf.addEventListener("input", () => { document.getElementById("dmgConfVal").textContent = Number(dmgConf.value).toFixed(2); });
 
-videoSelect.addEventListener("change", () => {
-  if (videoSelect.value) {
-    localPathInput.value = videoSelect.value;
-    errorMsg.style.display = "none";
-  }
+selectVideoBtn.addEventListener("click", () => {
+  videoFileInput.click();
 });
 
-async function loadLocalVideos() {
+videoFileInput.addEventListener("change", async () => {
+  const file = videoFileInput.files && videoFileInput.files[0];
+  if (!file) return;
+  errorMsg.style.display = "none";
+  selectedVideoName.textContent = `Uploading ${file.name}...`;
+  selectedLocalPath = "";
+  const fd = new FormData();
+  fd.append("file", file);
   try {
-    const res = await fetch("/api/videos");
+    const res = await fetch("/api/upload", { method: "POST", body: fd });
+    if (!res.ok) {
+      selectedVideoName.textContent = "Upload failed";
+      return;
+    }
     const data = await res.json();
-    videoSelect.innerHTML = `<option value="">-- Select a video --</option>`;
-    for (const p of data.videos || []) {
-      const opt = document.createElement("option");
-      opt.value = p;
-      opt.textContent = p.split("\\").pop();
-      opt.title = p;
-      videoSelect.appendChild(opt);
-    }
-    if ((data.videos || []).length > 0) {
-      videoSelect.value = data.videos[0];
-      localPathInput.value = data.videos[0];
-    }
-  } catch (_) {}
-}
-loadLocalVideos();
+    selectedLocalPath = data.path || "";
+    selectedVideoName.textContent = data.filename || file.name;
+  } catch (_) {
+    selectedVideoName.textContent = "Upload failed";
+  }
+});
 syncUI();
 
 async function pollStats() {
@@ -376,9 +612,9 @@ async function pollStats() {
 startBtn.addEventListener("click", async () => {
   errorMsg.style.display = "none";
   downloadBtn.classList.add("hidden");
-  if (sourceType.value === "local" && !localPathInput.value.trim()) {
+  if (sourceType.value === "local" && !selectedLocalPath) {
     errorMsg.style.display = "block";
-    errorMsg.textContent = "Please select or paste a local video path first.";
+    errorMsg.textContent = "Please select a video file first.";
     return;
   }
   const fd = new FormData();
@@ -387,7 +623,7 @@ startBtn.addEventListener("click", async () => {
   fd.append("damage_source_model", damageModel.value);
   fd.append("precision", document.getElementById("precision").value);
   fd.append("source_type", sourceType.value);
-  fd.append("local_path", localPathInput.value.trim());
+  fd.append("local_path", selectedLocalPath);
   fd.append("veh_conf", vehConf.value);
   fd.append("dmg_conf", dmgConf.value);
   fd.append("track", document.getElementById("trackToggle").checked ? "true" : "false");
