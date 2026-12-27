@@ -1,34 +1,21 @@
 # Bangladesh road damage detection with YOLO26n
 
-This CSE445 experiment trains a single-class detector on 1,406 road images. The dataset uses the label `Pothole-Detection`. The notebook displays it as **Road damage**. It does not distinguish potholes from cracks. The RoadPulse application and its deployed models are unchanged.
+This CSE445 experiment trains a detector on 1,406 images of roads in Bangladesh. The dataset groups potholes, cracks and broken surfaces under a single label, `Pothole-Detection`. A detection indicates road damage without identifying its type.
+
+The experiment is separate from the vehicle tracker and the road damage model used by the RoadPulse app.
 
 ## Use the trained model
 
-Extract `CSE445_road_damage_YOLO26n.zip` for the weights, training history, settings, and test metrics. Its `README.txt` includes a Python example. See the [validation image](CSE445_road_damage_validation_example.png) for sample predictions.
+Extract [the model archive](CSE445_road_damage_YOLO26n.zip) to get `road_damage_yolo26n.pt`, training history, settings and test metrics. The included `README.txt` shows how to run inference. See the [validation example](CSE445_road_damage_validation_example.png) for sample predictions.
 
-## Reproduce the training run
+## Reproduce the experiment
 
-1. Get `Bangladesh-Road-Damage-Dataset.zip` from [Tanim, Khan and Moni, Bangladesh Road Damage Detection Dataset v1](https://data.mendeley.com/datasets/ktnx66vtmc/1) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), or restore the identical ZIP from the five parts here.
-2. Open `CSE445_Bangladesh_Road_Damage_YOLO26n.ipynb` in Google Colab, select a GPU runtime, and run the cells in order.
-3. Select the complete ZIP when prompted. The notebook checks its SHA-256 before training.
+1. Download `Bangladesh-Road-Damage-Dataset.zip` from [Mendeley Data, version 1](https://data.mendeley.com/datasets/ktnx66vtmc/1). Keep the ZIP intact.
+2. Download the [training notebook](CSE445_Bangladesh_Road_Damage_YOLO26n.ipynb), open it in Google Colab and select a GPU runtime.
+3. Run the cells in order. Select the dataset ZIP when prompted. The notebook checks its SHA-256 before training.
 
-### Restore the ZIP from this folder
+Expected SHA-256 for the ZIP is `00dc2f25a9acec7fabde63a37cb6d4f8ca2e92497b2f2956e4a4719d959e8085`.
 
-Keep `.001` through `.005` together. Run this Python code in that directory to join the five parts and verify the original archive.
+## Credits
 
-```python
-from pathlib import Path
-import hashlib
-
-archive = Path("Bangladesh-Road-Damage-Dataset.zip")
-parts = [Path(f"{archive}.{i:03d}") for i in range(1, 6)]
-data = b"".join(part.read_bytes() for part in parts)
-expected = "00dc2f25a9acec7fabde63a37cb6d4f8ca2e92497b2f2956e4a4719d959e8085"
-if hashlib.sha256(data).hexdigest() != expected:
-    raise ValueError("Check the five downloaded parts before training.")
-with archive.open("xb") as output:
-    output.write(data)
-print("Verified and restored", archive)
-```
-
-The base model is [Ultralytics YOLO26n](https://huggingface.co/Ultralytics/YOLO26) (AGPL-3.0).
+Tanvir Hasan Tanim, Md Rafiz Khan and Md. Monirul Islam Moni published the [Bangladesh Road Damage Detection Dataset](https://doi.org/10.17632/ktnx66vtmc.1) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The base model is [Ultralytics YOLO26n](https://huggingface.co/Ultralytics/YOLO26) (AGPL-3.0).
